@@ -4,13 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ECEM Apartmanı - Aidat ve Kasa Takip Sistemi</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
@@ -18,15 +15,7 @@
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            brand: {
-              50: '#f0f7ff',
-              100: '#e0effe',
-              600: '#0284c7',
-              700: '#0369a1',
-              800: '#075985',
-              900: '#0c4a6e',
-              950: '#082f49',
-            }
+            brand: { 50: '#f0f7ff', 100: '#e0effe', 600: '#0284c7', 700: '#0369a1', 800: '#075985', 900: '#0c4a6e', 950: '#082f49' }
           }
         }
       }
@@ -35,333 +24,183 @@
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
     .table-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
-    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
     .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    .table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
-      .print-shadow-none { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
-      .print-full-width { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
       body.printing-receipt > *:not(#receiptModal) { display: none !important; }
-      body.printing-receipt #receiptModal { position: static !important; background: none !important; display: block !important; padding: 0 !important; }
-      body.printing-receipt #receiptModal .receipt-content { box-shadow: none !important; border: 2px solid #1e293b !important; max-width: 100% !important; margin: 0 auto !important; }
+      body.printing-receipt #receiptModal { position: static !important; background: none !important; display: block !important; }
     }
     .print-only { display: none; }
     .fade-in { animation: fadeIn 0.2s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    /* Admin-only visibility helper */
     body.role-resident .admin-only { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col role-resident">
 
-  <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[120] flex flex-col gap-2 no-print pointer-events-none"></div>
 
-  <!-- ================= LOGIN SCREEN OVERLAY ================= -->
+  <!-- LOGIN -->
   <div id="loginOverlay" class="fixed inset-0 z-[100] bg-gradient-to-br from-brand-950 via-brand-900 to-slate-900 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden fade-in border border-white/10">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
       <div class="bg-brand-950 text-white p-6 text-center">
         <div class="inline-flex bg-emerald-500/20 border border-emerald-400/30 p-3.5 rounded-2xl text-emerald-400 mb-3">
           <i data-lucide="building-2" class="w-8 h-8"></i>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight">ECEM Apartmanı</h1>
-        <p class="text-xs text-sky-200 mt-1">Tek Blok • 5 Kat • 10 Daire • Aidat & Kasa Takip</p>
+        <h1 class="text-2xl font-extrabold">ECEM Apartmanı</h1>
+        <p class="text-xs text-sky-200 mt-1">Tek Blok • 5 Kat • 10 Daire • Canlı Veritabanı</p>
       </div>
-
       <div class="p-6 space-y-5">
-        <!-- Role Tabs -->
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
-          <button type="button" id="tabLoginResident" onclick="switchLoginMode('resident')" class="py-2.5 text-xs font-bold rounded-lg bg-white text-brand-900 shadow-sm transition cursor-pointer">
-            Daire Sakini Girişi
-          </button>
-          <button type="button" id="tabLoginAdmin" onclick="switchLoginMode('admin')" class="py-2.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer">
-            Yönetici Girişi
-          </button>
+          <button type="button" id="tabLoginResident" onclick="switchLoginMode('resident')" class="py-2.5 text-xs font-bold rounded-lg bg-white text-brand-900 shadow-sm cursor-pointer">Daire Sakini Girişi</button>
+          <button type="button" id="tabLoginAdmin" onclick="switchLoginMode('admin')" class="py-2.5 text-xs font-bold rounded-lg text-slate-500 cursor-pointer">Yönetici Girişi</button>
         </div>
-
-        <!-- Resident Login Form -->
         <form id="residentLoginForm" onsubmit="loginAsResident(event)" class="space-y-4">
-          <p class="text-xs text-slate-500 text-center">
-            Güncel ay masraflarını, aidatınızı ve ödeme durumunuzu görüntülemek için dairenizi seçin. <strong>(Sadece Görüntüleme)</strong>
-          </p>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Daire Seçimi</label>
-            <select id="loginUnitSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-              <option value="all">Tüm Apartman Özeti (Genel Görünüm)</option>
-            </select>
-          </div>
-          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
-            <i data-lucide="eye" class="w-4 h-4"></i>
-            Görüntüleme Modunda Giriş Yap
+          <p class="text-xs text-slate-500 text-center">Güncel ay masraflarını ve ödeme durumunuzu görüntüleyin. <strong>(Sadece Okuma)</strong></p>
+          <select id="loginUnitSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-800 bg-white"></select>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="eye" class="w-4 h-4"></i> Görüntüleme Modunda Giriş
           </button>
         </form>
-
-        <!-- Admin Login Form -->
         <form id="adminLoginForm" onsubmit="loginAsAdmin(event)" class="space-y-4 hidden">
-          <p class="text-xs text-slate-500 text-center">
-            Ödeme işleme, gider ekleme ve masrafa göre aidat dağıtma yetkisi için yönetici şifresini girin.
-          </p>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Yönetici Şifresi</label>
-            <input type="password" id="adminPasswordInput" placeholder="Şifrenizi girin" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-            <p class="text-[11px] text-slate-400 mt-1.5">Varsayılan şifre: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-mono">admin123</code></p>
-          </div>
-          <button type="submit" class="w-full bg-brand-900 hover:bg-brand-800 text-white font-bold py-3 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            Yönetici Olarak Giriş Yap
+          <p class="text-xs text-slate-500 text-center">Kayıt ekleme ve aidat dağıtma için yönetici şifresini girin.</p>
+          <input type="password" id="adminPasswordInput" placeholder="Şifrenizi girin" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+          <p class="text-[11px] text-slate-400">Varsayılan şifre: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">admin123</code></p>
+          <button type="submit" class="w-full bg-brand-900 hover:bg-brand-800 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Yönetici Olarak Giriş
           </button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- ================= MAIN APPLICATION ================= -->
+  <!-- APP -->
   <div id="appShell" class="min-h-screen flex flex-col hidden">
-
-    <!-- Header -->
     <header class="bg-brand-950 text-white shadow-lg no-print sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
-          <!-- Title & Role Badge -->
           <div class="flex items-center gap-3">
             <div class="bg-emerald-500/20 border border-emerald-400/30 p-2.5 rounded-xl text-emerald-400">
               <i data-lucide="building-2" class="w-6 h-6"></i>
             </div>
             <div>
-              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold flex flex-wrap items-center gap-2">
                 ECEM Apartmanı
-                <span id="roleBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">Sakin Görünümü</span>
+                <span id="roleBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">Sakin</span>
               </h1>
-              <p class="text-xs text-slate-300" id="headerSubtitle">Masrafa Göre Değişken Aidat ve Kasa Takibi</p>
+              <p class="text-xs text-slate-300">Masrafa Göre Değişken Aidat ve Kasa Takibi</p>
             </div>
           </div>
-
-          <!-- Global Controls -->
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Year Selector -->
             <div class="flex items-center bg-brand-900/80 border border-brand-700 rounded-lg px-2 py-1.5">
               <i data-lucide="calendar" class="w-4 h-4 text-sky-300 mr-1.5"></i>
-              <select id="yearSelect" class="bg-transparent text-sm font-semibold text-white focus:outline-none cursor-pointer pr-1"></select>
+              <select id="yearSelect" class="bg-transparent text-sm font-semibold text-white focus:outline-none cursor-pointer"></select>
             </div>
-
-            <!-- Month Selector (Default: Current Month) -->
             <div class="flex items-center bg-brand-900/80 border border-brand-700 rounded-lg px-2 py-1.5">
               <select id="monthSelect" class="bg-transparent text-sm font-medium text-sky-100 focus:outline-none cursor-pointer">
                 <option value="all" class="text-slate-900">Tüm Yıl</option>
               </select>
             </div>
-
-            <div class="h-6 w-px bg-brand-800 hidden sm:block mx-1"></div>
-
-            <!-- Admin-Only: Split Monthly Expenses to Dues -->
-            <button onclick="openSplitExpenseModal()" class="admin-only inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition shadow-sm cursor-pointer">
-              <i data-lucide="calculator" class="w-4 h-4"></i>
-              <span>Masrafı Dairelere Böl</span>
+            <button onclick="openSplitExpenseModal()" class="admin-only inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg cursor-pointer">
+              <i data-lucide="calculator" class="w-4 h-4"></i> Masrafı Dairelere Böl
             </button>
-
-            <!-- Print -->
-            <button onclick="printMainReport()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 border border-brand-700 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition cursor-pointer" title="Raporu Yazdır">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span class="hidden sm:inline">Yazdır</span>
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 border border-brand-700 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg cursor-pointer">
+              <i data-lucide="printer" class="w-4 h-4"></i> <span class="hidden sm:inline">Yazdır</span>
             </button>
-
-            <!-- Admin-Only: Backup & Password -->
-            <button onclick="exportBackup()" class="admin-only inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 border border-brand-700 text-sky-100 text-xs sm:text-sm font-medium px-2.5 py-2 rounded-lg transition cursor-pointer" title="data.json Yedek İndir">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span class="hidden lg:inline">data.json İndir</span>
-            </button>
-            <label class="admin-only inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 border border-brand-700 text-sky-100 text-xs sm:text-sm font-medium px-2.5 py-2 rounded-lg transition cursor-pointer" title="Yedek Yükle (JSON)">
-              <i data-lucide="upload" class="w-4 h-4"></i>
-              <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importBackup(event)" />
-            </label>
-            <button onclick="openPasswordModal()" class="admin-only inline-flex items-center justify-center bg-brand-800 hover:bg-brand-700 border border-brand-700 text-sky-100 p-2 rounded-lg transition cursor-pointer" title="Yönetici Şifresini Değiştir">
+            <button onclick="openPasswordModal()" class="admin-only inline-flex items-center justify-center bg-brand-800 hover:bg-brand-700 border border-brand-700 text-sky-100 p-2 rounded-lg cursor-pointer" title="Şifre Değiştir">
               <i data-lucide="key-round" class="w-4 h-4"></i>
             </button>
-
-            <!-- Logout -->
-            <button onclick="logout()" class="inline-flex items-center gap-1.5 bg-rose-600/90 hover:bg-rose-500 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition cursor-pointer" title="Çıkış Yap">
-              <i data-lucide="log-out" class="w-4 h-4"></i>
-              <span class="hidden sm:inline">Çıkış</span>
+            <button onclick="logout()" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg cursor-pointer">
+              <i data-lucide="log-out" class="w-4 h-4"></i> <span class="hidden sm:inline">Çıkış</span>
             </button>
           </div>
         </div>
-
-        <!-- Tabs -->
-        <nav class="flex gap-1 overflow-x-auto pb-0 -mb-px no-print">
-          <button data-tab="matrix" onclick="switchTab('matrix')" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition whitespace-nowrap cursor-pointer">
-            <i data-lucide="grid-3x3" class="w-4 h-4"></i>
-            Aidat Takip Çizelgesi
+        <nav class="flex gap-1 overflow-x-auto no-print">
+          <button data-tab="matrix" onclick="switchTab('matrix')" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 whitespace-nowrap cursor-pointer">
+            <i data-lucide="grid-3x3" class="w-4 h-4"></i> Aidat Takip Çizelgesi
           </button>
-          <button data-tab="residents" onclick="switchTab('residents')" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition whitespace-nowrap cursor-pointer">
-            <i data-lucide="users" class="w-4 h-4"></i>
-            Daire & Sakinler
+          <button data-tab="residents" onclick="switchTab('residents')" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 whitespace-nowrap cursor-pointer">
+            <i data-lucide="users" class="w-4 h-4"></i> Daire & Sakinler
           </button>
-          <button data-tab="ledger" onclick="switchTab('ledger')" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition whitespace-nowrap cursor-pointer">
-            <i data-lucide="wallet" class="w-4 h-4"></i>
-            Gelir - Gider Kasa Defteri
+          <button data-tab="ledger" onclick="switchTab('ledger')" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 whitespace-nowrap cursor-pointer">
+            <i data-lucide="wallet" class="w-4 h-4"></i> Gelir - Gider Kasa Defteri
           </button>
         </nav>
       </div>
     </header>
 
-    <!-- Print Only Header -->
-    <div class="print-only p-4 border-b-2 border-slate-800 mb-4">
-      <div class="flex justify-between items-end">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900">ECEM APARTMANI YÖNETİMİ</h1>
-          <p class="text-sm text-slate-600" id="printSubtitle">Aylık Aidat ve Kasa Raporu</p>
-        </div>
-        <div class="text-right text-xs text-slate-500">
-          <p>Rapor Tarihi: <span id="printDate"></span></p>
-          <p>Tek Blok • 5 Kat • 10 Daire</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 print-full-width">
-
-      <!-- Resident Personal Banner (Shown if resident picked a specific unit) -->
-      <div id="residentHighlightCard" class="hidden mb-6 bg-gradient-to-r from-brand-900 to-brand-800 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div id="residentHighlightCard" class="hidden mb-6 bg-gradient-to-r from-brand-900 to-brand-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-lg" id="rhUnitBadge">D1</div>
+          <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center font-extrabold text-lg" id="rhUnitBadge">D1</div>
           <div>
-            <p class="text-xs text-sky-200 font-medium">Daire Özetiniz • <span id="rhPeriodText">Güncel Ay</span></p>
+            <p class="text-xs text-sky-200" id="rhPeriodText">Güncel Ay</p>
             <h2 class="text-lg font-bold" id="rhResidentName">Daire Sakini</h2>
           </div>
         </div>
-        <div class="flex flex-wrap gap-4 sm:gap-6">
-          <div>
-            <p class="text-[11px] text-sky-200 uppercase font-semibold">Bu Ay Aidatınız</p>
-            <p class="text-xl font-extrabold" id="rhMonthDue">0 ₺</p>
-          </div>
-          <div>
-            <p class="text-[11px] text-sky-200 uppercase font-semibold">Durum</p>
-            <p class="text-sm font-bold mt-1" id="rhMonthStatus">-</p>
-          </div>
-          <div>
-            <p class="text-[11px] text-sky-200 uppercase font-semibold">Yıllık Toplam Borç</p>
-            <p class="text-xl font-extrabold text-amber-300" id="rhYearDebt">0 ₺</p>
-          </div>
+        <div class="flex flex-wrap gap-6">
+          <div><p class="text-[11px] text-sky-200 uppercase">Bu Ay Aidat</p><p class="text-xl font-extrabold" id="rhMonthDue">0 ₺</p></div>
+          <div><p class="text-[11px] text-sky-200 uppercase">Durum</p><p class="text-sm font-bold mt-1" id="rhMonthStatus">-</p></div>
+          <div><p class="text-[11px] text-sky-200 uppercase">Yıllık Borç</p><p class="text-xl font-extrabold text-amber-300" id="rhYearDebt">0 ₺</p></div>
         </div>
       </div>
 
-      <!-- Current Period Highlight Banner -->
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
           <span id="dashboardPeriodHeading">Güncel Ay Özeti</span>
         </h2>
-        <span class="text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1 rounded-full">
-          Dönem masrafları <strong>10 daireye eşit</strong> paylaştırılır.
-        </span>
+        <span class="text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1 rounded-full">Dönem masrafları <strong>10 daireye eşit</strong> paylaştırılır.</span>
       </div>
 
-      <!-- Dashboard Summary Cards -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 print-shadow-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Dönem Masrafı</span>
-            <div class="p-2 rounded-xl bg-amber-50 text-amber-600">
-              <i data-lucide="trending-down" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="text-2xl font-bold text-amber-600" id="statExpense">0 ₺</div>
-          <div class="text-xs text-slate-500 mt-1" id="statPerUnitShare">Daire başı pay: 0 ₺</div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <span class="text-xs font-semibold uppercase text-amber-700">Dönem Masrafı</span>
+          <div class="text-2xl font-bold text-amber-600 mt-1" id="statExpense">0 ₺</div>
+          <div class="text-xs text-slate-500 mt-1" id="statPerUnitShare">Daire başı: 0 ₺</div>
         </div>
-
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 print-shadow-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tahakkuk Eden Aidat</span>
-            <div class="p-2 rounded-xl bg-sky-50 text-brand-700">
-              <i data-lucide="target" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="text-2xl font-bold text-slate-900" id="statExpected">0 ₺</div>
-          <div class="text-xs text-slate-500 mt-1" id="statPeriodLabel">Seçili dönem</div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <span class="text-xs font-semibold uppercase text-slate-500">Tahakkuk Eden</span>
+          <div class="text-2xl font-bold text-slate-900 mt-1" id="statExpected">0 ₺</div>
+          <div class="text-xs text-slate-500 mt-1" id="statPeriodLabel">-</div>
         </div>
-
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 print-shadow-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Tahsil Edilen</span>
-            <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="text-2xl font-bold text-emerald-600" id="statCollected">0 ₺</div>
-          <div class="text-xs text-slate-500 mt-1"><span id="statCollectionRate" class="font-semibold text-emerald-700">%0</span> tahsilat oranı</div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <span class="text-xs font-semibold uppercase text-emerald-700">Tahsil Edilen</span>
+          <div class="text-2xl font-bold text-emerald-600 mt-1" id="statCollected">0 ₺</div>
+          <div class="text-xs text-slate-500 mt-1"><span id="statCollectionRate" class="font-semibold text-emerald-700">%0</span> oran</div>
         </div>
-
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 print-shadow-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-rose-700">Kalan Alacak</span>
-            <div class="p-2 rounded-xl bg-rose-50 text-rose-600">
-              <i data-lucide="alert-circle" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="text-2xl font-bold text-rose-600" id="statRemaining">0 ₺</div>
-          <div class="text-xs text-slate-500 mt-1" id="statUnpaidCount">0 ödenmemiş kalem</div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <span class="text-xs font-semibold uppercase text-rose-700">Kalan Alacak</span>
+          <div class="text-2xl font-bold text-rose-600 mt-1" id="statRemaining">0 ₺</div>
+          <div class="text-xs text-slate-500 mt-1" id="statUnpaidCount">0 kalem</div>
         </div>
-
-        <div class="bg-gradient-to-br from-brand-900 to-brand-950 rounded-2xl p-4 shadow-md text-white print-shadow-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-sky-200">Net Kasa Bakiyesi</span>
-            <div class="p-2 rounded-xl bg-white/10 text-emerald-300">
-              <i data-lucide="landmark" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="text-2xl font-bold text-white" id="statNetBalance">0 ₺</div>
+        <div class="bg-gradient-to-br from-brand-900 to-brand-950 rounded-2xl p-4 shadow-md text-white">
+          <span class="text-xs font-semibold uppercase text-sky-200">Net Kasa</span>
+          <div class="text-2xl font-bold mt-1" id="statNetBalance">0 ₺</div>
           <div class="text-xs text-sky-200/80 mt-1" id="statExtraIncome">Ek gelir: 0 ₺</div>
         </div>
       </section>
 
-      <!-- TAB 1: Yearly Dues Matrix -->
       <section id="tab-matrix" class="tab-content fade-in">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
-          <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                <span id="matrixYearTitle">2026</span> Yılı Aidat Takip Çizelgesi
-              </h2>
-              <p class="text-xs text-slate-500" id="matrixHintText">Ödeme durumu girmek, güncellemek veya makbuz yazdırmak için ilgili ay hücresine tıklayın.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
-              <span class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ödendi
-              </span>
-              <span class="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
-                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Kısmi
-              </span>
-              <span class="inline-flex items-center gap-1.5 text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Ödenmedi
-              </span>
-              <span class="inline-flex items-center gap-1.5 text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
-                <span class="w-2 h-2 rounded-full bg-slate-400"></span> Belirlenmedi
-              </span>
+              <h2 class="text-base font-bold text-slate-900"><span id="matrixYearTitle">2026</span> Yılı Aidat Takip Çizelgesi</h2>
+              <p class="text-xs text-slate-500" id="matrixHintText"></p>
             </div>
           </div>
-
           <div class="overflow-x-auto table-scroll">
             <table class="w-full text-left border-collapse min-w-[980px]">
               <thead>
-                <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200">
                   <th class="py-3 px-4 font-bold sticky left-0 bg-slate-50 z-10 border-r border-slate-200 min-w-[180px]">Daire / Sakin</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="0">Oca</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="1">Şub</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="2">Mar</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="3">Nis</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="4">May</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="5">Haz</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="6">Tem</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="7">Ağu</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="8">Eyl</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="9">Eki</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="10">Kas</th>
-                  <th class="py-3 px-2 text-center font-bold" data-mcol="11">Ara</th>
-                  <th class="py-3 px-3 text-right font-bold border-l border-slate-200 bg-slate-100/70 min-w-[100px]">Kalan Borç</th>
+                  <th class="py-3 px-2 text-center" data-mcol="0">Oca</th><th class="py-3 px-2 text-center" data-mcol="1">Şub</th><th class="py-3 px-2 text-center" data-mcol="2">Mar</th>
+                  <th class="py-3 px-2 text-center" data-mcol="3">Nis</th><th class="py-3 px-2 text-center" data-mcol="4">May</th><th class="py-3 px-2 text-center" data-mcol="5">Haz</th>
+                  <th class="py-3 px-2 text-center" data-mcol="6">Tem</th><th class="py-3 px-2 text-center" data-mcol="7">Ağu</th><th class="py-3 px-2 text-center" data-mcol="8">Eyl</th>
+                  <th class="py-3 px-2 text-center" data-mcol="9">Eki</th><th class="py-3 px-2 text-center" data-mcol="10">Kas</th><th class="py-3 px-2 text-center" data-mcol="11">Ara</th>
+                  <th class="py-3 px-3 text-right border-l border-slate-200 bg-slate-100/70 min-w-[100px]">Kalan Borç</th>
                 </tr>
               </thead>
               <tbody id="matrixBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -371,1208 +210,378 @@
         </div>
       </section>
 
-      <!-- TAB 2: Residents Management -->
       <section id="tab-residents" class="tab-content hidden fade-in">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
-          <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Daire ve Sakin Listesi</h2>
-              <p class="text-xs text-slate-500">10 dairenin sakin bilgileri ve seçili yıla ait borç durumu.</p>
-            </div>
-            <div class="text-xs font-medium text-brand-800 bg-brand-50 px-3 py-1.5 rounded-lg border border-brand-100">
-              Aidat Tipi: <strong>Masrafa Göre Değişken (10 Daireye Eşit)</strong>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-5" id="residentsGrid"></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold text-slate-900 mb-4">Daire ve Sakin Listesi</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="residentsGrid"></div>
         </div>
       </section>
 
-      <!-- TAB 3: Income / Expense Ledger -->
       <section id="tab-ledger" class="tab-content hidden fade-in">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Add Transaction Form (Admin Only) -->
           <div class="lg:col-span-1 no-print admin-only">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-24">
-              <h2 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-                <i data-lucide="plus-circle" class="w-5 h-5 text-brand-700"></i>
-                Kasa Hareketi Ekle
-              </h2>
-              <p class="text-xs text-slate-500 mb-4">Giderleri ekledikten sonra <strong>Masrafı Dairelere Böl</strong> ile o ayın aidatını otomatik oluşturabilirsiniz.</p>
-
-              <form id="ledgerForm" onsubmit="handleAddLedger(event)" class="space-y-3.5">
+              <h2 class="text-base font-bold text-slate-900 mb-3">Kasa Hareketi Ekle</h2>
+              <form id="ledgerForm" onsubmit="handleAddLedger(event)" class="space-y-3">
                 <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="txType" value="expense" checked onchange="updateCategoryOptions()" class="peer hidden">
-                    <div class="text-center py-2 text-xs font-semibold rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-rose-600 peer-checked:shadow-sm transition">Gider Çıkışı</div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="txType" value="income" onchange="updateCategoryOptions()" class="peer hidden">
-                    <div class="text-center py-2 text-xs font-semibold rounded-lg text-slate-600 peer-checked:bg-white peer-checked:text-emerald-600 peer-checked:shadow-sm transition">Ekstra Gelir</div>
-                  </label>
+                  <label class="cursor-pointer"><input type="radio" name="txType" value="expense" checked onchange="updateCategoryOptions()" class="peer hidden"><div class="text-center py-2 text-xs font-semibold rounded-lg peer-checked:bg-white peer-checked:text-rose-600">Gider</div></label>
+                  <label class="cursor-pointer"><input type="radio" name="txType" value="income" onchange="updateCategoryOptions()" class="peer hidden"><div class="text-center py-2 text-xs font-semibold rounded-lg peer-checked:bg-white peer-checked:text-emerald-600">Gelir</div></label>
                 </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tarih</label>
-                  <input type="date" id="txDate" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
-                  <select id="txCategory" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"></select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tutar (₺)</label>
-                  <input type="number" id="txAmount" min="1" step="0.01" placeholder="Örn: 1250" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Açıklama</label>
-                  <input type="text" id="txDesc" placeholder="Örn: Asansör periyodik bakımı" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-                </div>
-
-                <button type="submit" class="w-full bg-brand-800 hover:bg-brand-900 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
-                  <i data-lucide="save" class="w-4 h-4"></i>
-                  Kaydı Kasa Defterine Ekle
-                </button>
+                <input type="date" id="txDate" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <select id="txCategory" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+                <input type="number" id="txAmount" min="1" step="0.01" placeholder="Tutar (₺)" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <input type="text" id="txDesc" placeholder="Açıklama" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <button type="submit" class="w-full bg-brand-800 hover:bg-brand-900 text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer">Kaydet</button>
               </form>
             </div>
           </div>
-
-          <!-- Transactions Table -->
           <div class="lg:col-span-2" id="ledgerTableContainer">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
-              <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                  <h2 class="text-base font-bold text-slate-900">Gelir - Gider Kasa Defteri</h2>
-                  <p class="text-xs text-slate-500">Seçili yıla (<span id="ledgerYearLabel">2026</span>) ait ortak gider ve ekstra gelir hareketleri.</p>
-                </div>
-                <select id="ledgerFilterType" onchange="renderLedger()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white text-slate-700 text-xs font-medium focus:outline-none">
-                  <option value="all">Tümü</option>
-                  <option value="expense">Sadece Giderler</option>
-                  <option value="income">Sadece Ek Gelirler</option>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h2 class="text-base font-bold text-slate-900">Gelir - Gider Kasa Defteri (<span id="ledgerYearLabel">2026</span>)</h2>
+                <select id="ledgerFilterType" onchange="renderLedger()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                  <option value="all">Tümü</option><option value="expense">Giderler</option><option value="income">Gelirler</option>
                 </select>
               </div>
-
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
-                      <th class="py-3 px-4 font-bold">Tarih</th>
-                      <th class="py-3 px-4 font-bold">Kategori</th>
-                      <th class="py-3 px-4 font-bold">Açıklama</th>
-                      <th class="py-3 px-4 font-bold text-right">Tutar</th>
-                      <th class="py-3 px-4 font-bold text-center no-print admin-only w-12">Sil</th>
-                    </tr>
-                  </thead>
+                  <thead><tr class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200"><th class="py-3 px-4">Tarih</th><th class="py-3 px-4">Kategori</th><th class="py-3 px-4">Açıklama</th><th class="py-3 px-4 text-right">Tutar</th><th class="py-3 px-4 text-center admin-only w-12">Sil</th></tr></thead>
                   <tbody id="ledgerBody" class="divide-y divide-slate-100 text-sm"></tbody>
                 </table>
               </div>
-              <div id="ledgerEmpty" class="hidden p-10 text-center text-slate-400">
-                <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
-                <p class="text-sm font-medium">Bu dönem için henüz kasa hareketi bulunmuyor.</p>
-              </div>
+              <div id="ledgerEmpty" class="hidden p-10 text-center text-slate-400 text-sm">Bu dönem için kayıt yok.</div>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
         <p><strong>ECEM Apartmanı</strong> Aidat ve Kasa Yönetim Sistemi</p>
-        <p class="admin-only">GitHub Pages'te tüm sakinlerin güncel veriyi görmesi için <strong>data.json İndir</strong> ile indirip deponuza yükleyin.</p>
-        <p id="footerSyncInfo" class="text-slate-400"></p>
+        <p id="footerSyncInfo">Supabase bağlantısı bekleniyor...</p>
       </div>
     </footer>
   </div>
 
-  <!-- ================= MODALS ================= -->
-
-  <!-- Modal 1: Split Monthly Expense to 10 Units (Admin Only) -->
-  <div id="splitExpenseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
-      <div class="bg-brand-950 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="calculator" class="w-5 h-5 text-emerald-400"></i>
-          Masrafı Dairelere Böl
-        </h3>
-        <button onclick="closeModal('splitExpenseModal')" class="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
+  <!-- MODALS -->
+  <div id="splitExpenseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-brand-950 text-white px-5 py-4 flex justify-between items-center"><h3 class="font-bold">Masrafı Dairelere Böl</h3><button onclick="closeModal('splitExpenseModal')" class="cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button></div>
       <form onsubmit="applySplitExpense(event)" class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Aidat Hesaplanacak Ay</label>
-          <select id="splitMonthSelect" onchange="recalcSplitPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+        <select id="splitMonthSelect" onchange="recalcSplitPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+        <div class="bg-slate-50 rounded-xl p-3 border text-xs space-y-1">
+          <div class="flex justify-between"><span>Toplam Gider:</span><strong id="splitTotalExpense">0 ₺</strong></div>
+          <div class="flex justify-between"><span>Daire Başı Pay (10 daire):</span><strong class="text-emerald-700" id="splitSuggestedShare">0 ₺</strong></div>
         </div>
-
-        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-1.5 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-600">Seçili Ay Toplam Gideri:</span>
-            <strong class="text-rose-600" id="splitTotalExpense">0 ₺</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Daire Sayısı:</span>
-            <strong class="text-slate-800">10 Daire</strong>
-          </div>
-          <div class="flex justify-between border-t border-slate-200 pt-1.5 mt-1.5">
-            <span class="text-slate-700 font-semibold">Otomatik Kişi Başı Pay:</span>
-            <strong class="text-emerald-700 text-sm" id="splitSuggestedShare">0 ₺</strong>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Daire Başı Uygulanacak Aidat (₺)</label>
-          <input type="number" id="splitPerUnitInput" min="0" step="1" required class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
-          <p class="text-[11px] text-slate-500 mt-1">Yukarı yuvarlamak veya özel bir tutar girmek isterseniz değiştirebilirsiniz.</p>
-        </div>
-
-        <label class="flex items-start gap-2 cursor-pointer bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <input type="checkbox" id="splitUnpaidOnly" checked class="mt-0.5 rounded text-emerald-600">
-          <span class="text-xs text-slate-700">Daha önce ödeme yapılmış dairelerin kayıtlarını bozma, sadece ödenmemişleri güncelle.</span>
-        </label>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('splitExpenseModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">İptal</button>
-          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-sm transition cursor-pointer">10 Daireye Yansıt</button>
-        </div>
+        <input type="number" id="splitPerUnitInput" min="0" step="1" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-base font-bold">
+        <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="splitUnpaidOnly" checked> Ödenmiş kayıtları bozma</label>
+        <div class="flex justify-end gap-2"><button type="button" onclick="closeModal('splitExpenseModal')" class="px-4 py-2 text-xs rounded-lg bg-slate-100 cursor-pointer">İptal</button><button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-emerald-600 rounded-lg cursor-pointer">Yansıt</button></div>
       </form>
     </div>
   </div>
 
-  <!-- Modal 2: Payment Edit Modal (Admin Only) -->
-  <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
-      <div class="bg-brand-950 text-white px-5 py-4 flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-base" id="pmTitle">Daire 1 - Ay</h3>
-          <p class="text-xs text-sky-200" id="pmResidentName">Sakin Adı</p>
-        </div>
-        <button onclick="closeModal('paymentModal')" class="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form id="paymentForm" onsubmit="savePayment(event)" class="p-5 space-y-4">
-        <input type="hidden" id="pmUnitId">
-        <input type="hidden" id="pmMonthIndex">
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ödeme Durumu</label>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="pmStatus" value="paid" onchange="handleStatusChange('paid')" class="peer hidden">
-              <div class="border border-slate-200 rounded-xl py-2.5 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">Ödendi</div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="pmStatus" value="partial" onchange="handleStatusChange('partial')" class="peer hidden">
-              <div class="border border-slate-200 rounded-xl py-2.5 text-center text-xs font-bold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700 transition">Kısmi</div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="pmStatus" value="unpaid" onchange="handleStatusChange('unpaid')" class="peer hidden">
-              <div class="border border-slate-200 rounded-xl py-2.5 text-center text-xs font-bold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition">Ödenmedi</div>
-            </label>
-          </div>
-        </div>
-
+  <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-brand-950 text-white px-5 py-4 flex justify-between items-center"><div><h3 class="font-bold" id="pmTitle">Ödeme</h3><p class="text-xs text-sky-200" id="pmResidentName"></p></div><button onclick="closeModal('paymentModal')" class="cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form onsubmit="savePayment(event)" class="p-5 space-y-3">
+        <input type="hidden" id="pmUnitId"><input type="hidden" id="pmMonthIndex">
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Aidat Tutarı (₺)</label>
-            <input type="number" id="pmExpectedAmount" min="0" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-600">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Ödenen Tutar (₺)</label>
-            <input type="number" id="pmPaidAmount" min="0" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
-          </div>
+          <div><label class="block text-xs font-semibold mb-1">Aidat (₺)</label><input type="number" id="pmExpectedAmount" min="0" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-semibold mb-1">Ödenen (₺)</label><input type="number" id="pmPaidAmount" min="0" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-700"></div>
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Ödeme Tarihi</label>
-          <input type="date" id="pmDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Not / Açıklama</label>
-          <input type="text" id="pmNote" placeholder="Örn: Havale / Elden teslim alındı" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-        </div>
-
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
-          <button type="button" onclick="openReceiptFromModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-900 bg-brand-50 hover:bg-brand-100 px-3 py-2.5 rounded-xl transition cursor-pointer">
-            <i data-lucide="receipt" class="w-4 h-4"></i>
-            Makbuz
-          </button>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeModal('paymentModal')" class="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">İptal</button>
-            <button type="submit" class="px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-sm transition cursor-pointer">Kaydet</button>
-          </div>
-        </div>
+        <input type="date" id="pmDate" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <input type="text" id="pmNote" placeholder="Not" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('paymentModal')" class="px-4 py-2 text-xs rounded-lg bg-slate-100 cursor-pointer">İptal</button><button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-emerald-600 rounded-lg cursor-pointer">Kaydet</button></div>
       </form>
     </div>
   </div>
 
-  <!-- Modal 3: Printable Receipt Modal -->
-  <div id="receiptModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
-    <div class="receipt-content bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-lg overflow-hidden fade-in">
-      <div class="p-6 sm:p-8">
-        <div class="border-2 border-slate-800 rounded-xl p-5">
-          <div class="flex justify-between items-start border-b-2 border-slate-200 pb-4 mb-4">
-            <div>
-              <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">ECEM APARTMANI</h2>
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aidat Tahsilat Makbuzu</p>
-            </div>
-            <div class="text-right">
-              <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-md border border-emerald-300" id="recStatusBadge">ÖDENDİ</span>
-              <p class="text-[11px] text-slate-500 mt-1">Belge No: <span id="recNo" class="font-mono font-bold text-slate-800">#0000</span></p>
-            </div>
-          </div>
-          <div class="space-y-2.5 text-sm mb-6">
-            <div class="flex justify-between border-b border-dashed border-slate-200 pb-1.5"><span class="text-slate-500">Daire / Kat:</span><span class="font-bold text-slate-900" id="recUnit">-</span></div>
-            <div class="flex justify-between border-b border-dashed border-slate-200 pb-1.5"><span class="text-slate-500">Sayın (Sakin):</span><span class="font-bold text-slate-900" id="recName">-</span></div>
-            <div class="flex justify-between border-b border-dashed border-slate-200 pb-1.5"><span class="text-slate-500">Aidat Dönemi:</span><span class="font-bold text-slate-900" id="recPeriod">-</span></div>
-            <div class="flex justify-between border-b border-dashed border-slate-200 pb-1.5"><span class="text-slate-500">Ödeme Tarihi:</span><span class="font-semibold text-slate-800" id="recDate">-</span></div>
-            <div class="flex justify-between border-b border-dashed border-slate-200 pb-1.5"><span class="text-slate-500">Açıklama / Not:</span><span class="text-slate-700 text-right max-w-[200px]" id="recNote">-</span></div>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex justify-between items-center mb-6">
-            <span class="text-xs font-bold uppercase text-slate-600">Tahsil Edilen Tutar</span>
-            <span class="text-2xl font-extrabold text-emerald-700" id="recAmount">0 ₺</span>
-          </div>
-          <div class="grid grid-cols-2 gap-4 text-center pt-4 text-xs text-slate-500">
-            <div><div class="h-10 border-b border-slate-300 mb-1"></div><p class="font-semibold text-slate-700">Teslim Eden</p></div>
-            <div><div class="h-10 border-b border-slate-300 mb-1"></div><p class="font-semibold text-slate-700">Apartman Yönetimi</p></div>
-          </div>
-        </div>
-      </div>
-      <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end gap-2 no-print">
-        <button onclick="closeModal('receiptModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg transition cursor-pointer">Kapat</button>
-        <button onclick="printReceipt()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-800 hover:bg-brand-900 rounded-lg shadow-sm transition cursor-pointer">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          Yazdır
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 4: Resident Edit Modal (Admin Only) -->
-  <div id="residentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
-      <div class="bg-brand-950 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-base" id="resModalTitle">Daire Bilgilerini Düzenle</h3>
-        <button onclick="closeModal('residentModal')" class="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form onsubmit="saveResident(event)" class="p-5 space-y-4">
+  <div id="residentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-brand-950 text-white px-5 py-4 flex justify-between items-center"><h3 class="font-bold" id="resModalTitle">Daire Düzenle</h3><button onclick="closeModal('residentModal')" class="cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form onsubmit="saveResident(event)" class="p-5 space-y-3">
         <input type="hidden" id="resUnitId">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Daire Sakini Tipi</label>
-          <select id="resType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-            <option value="Ev Sahibi">Ev Sahibi</option>
-            <option value="Kiracı">Kiracı</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad (Sakin / Kiracı)</label>
-          <input type="text" id="resName" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Ev Sahibi Adı (Kiracı ise)</label>
-          <input type="text" id="resOwnerName" placeholder="Opsiyonel" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon Numarası</label>
-          <input type="tel" id="resPhone" placeholder="05xx xxx xx xx" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-        </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeModal('residentModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">İptal</button>
-          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-brand-800 hover:bg-brand-900 rounded-xl shadow-sm transition cursor-pointer">Kaydet</button>
-        </div>
+        <select id="resType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"><option value="Ev Sahibi">Ev Sahibi</option><option value="Kiracı">Kiracı</option></select>
+        <input type="text" id="resName" required placeholder="Ad Soyad" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <input type="tel" id="resPhone" placeholder="Telefon" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <div class="flex justify-end gap-2"><button type="button" onclick="closeModal('residentModal')" class="px-4 py-2 text-xs rounded-lg bg-slate-100 cursor-pointer">İptal</button><button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-brand-800 rounded-lg cursor-pointer">Kaydet</button></div>
       </form>
     </div>
   </div>
 
-  <!-- Modal 5: Change Admin Password -->
-  <div id="passwordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden fade-in">
-      <div class="bg-brand-950 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-base">Yönetici Şifresini Değiştir</h3>
-        <button onclick="closeModal('passwordModal')" class="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form onsubmit="changeAdminPassword(event)" class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Yeni Yönetici Şifresi</label>
-          <input type="password" id="newAdminPass" minlength="4" required placeholder="En az 4 karakter" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-        </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('passwordModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">İptal</button>
-          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-brand-800 hover:bg-brand-900 rounded-xl cursor-pointer">Güncelle</button>
-        </div>
+  <div id="passwordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="bg-brand-950 text-white px-5 py-4 flex justify-between items-center"><h3 class="font-bold">Şifre Değiştir</h3><button onclick="closeModal('passwordModal')" class="cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form onsubmit="changeAdminPassword(event)" class="p-5 space-y-3">
+        <input type="password" id="newAdminPass" minlength="4" required placeholder="Yeni şifre" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <div class="flex justify-end gap-2"><button type="button" onclick="closeModal('passwordModal')" class="px-4 py-2 text-xs rounded-lg bg-slate-100 cursor-pointer">İptal</button><button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-brand-800 rounded-lg cursor-pointer">Güncelle</button></div>
       </form>
     </div>
   </div>
 
-  <!-- Application Script -->
   <script>
-    const STORAGE_KEY = 'ecem_apartmani_data_v2';
+    // === SUPABASE AYARLARI ===
+    const SUPABASE_URL = 'https://PROJE_ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'ANON_KEY_BURAYA';
+    const STATE_ROW_ID = 'ecem_apartmani';
+
+    const STORAGE_KEY = 'ecem_apartmani_sb_v1';
     const DEFAULT_ADMIN_PASS = 'admin123';
     const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-    const EXPENSE_CATEGORIES = ['Asansör Bakımı', 'Temizlik', 'Elektrik', 'Su', 'Tamirat', 'Doğalgaz / Isınma', 'Yönetim/Kırtasiye', 'Diğer'];
-    const INCOME_CATEGORIES = ['Ortak Alan Kirası', 'Faiz / Nemalandırma', 'Bağış / Katkı', 'Demirbaş Toplama', 'Diğer'];
+    const EXPENSE_CATEGORIES = ['Asansör Bakımı', 'Temizlik', 'Elektrik', 'Su', 'Tamirat', 'Doğalgaz / Isınma', 'Diğer'];
+    const INCOME_CATEGORIES = ['Ortak Alan Kirası', 'Bağış / Katkı', 'Diğer'];
 
     const now = new Date();
     const CURRENT_YEAR = now.getFullYear();
-    const CURRENT_MONTH = now.getMonth(); // 0..11
+    const CURRENT_MONTH = now.getMonth();
 
-    let appState = null;
-    let selectedYear = CURRENT_YEAR;
-    let selectedMonth = CURRENT_MONTH; // Ana ekranda varsayılan olarak GÜNCEL AY
-    let activeTab = 'matrix';
-    let currentRole = null; // 'admin' | 'resident'
-    let residentFilterUnit = 'all'; // 'all' | 1..10
+    let appState = null, selectedYear = CURRENT_YEAR, selectedMonth = CURRENT_MONTH, activeTab = 'matrix', currentRole = null, residentFilterUnit = 'all';
 
     function createInitialState() {
-      const units = [];
-      for (let i = 1; i <= 10; i++) {
-        units.push({
-          id: i,
-          floor: Math.ceil(i / 2),
-          number: i,
-          type: i % 3 === 0 ? 'Kiracı' : 'Ev Sahibi',
-          name: `Daire ${i} Sakini`,
-          ownerName: '',
-          phone: ''
-        });
-      }
-      const mStr = String(CURRENT_MONTH + 1).padStart(2, '0');
-      return {
-        adminPassword: DEFAULT_ADMIN_PASS,
-        lastUpdated: new Date().toISOString(),
-        units,
-        payments: {},
-        ledger: [
-          {
-            id: 'tx_init_1',
-            date: `${CURRENT_YEAR}-${mStr}-05`,
-            type: 'expense',
-            category: 'Temizlik',
-            amount: 1500,
-            description: `${MONTHS[CURRENT_MONTH]} ayı apartman temizlik ve malzeme gideri`
-          },
-          {
-            id: 'tx_init_2',
-            date: `${CURRENT_YEAR}-${mStr}-10`,
-            type: 'expense',
-            category: 'Asansör Bakımı',
-            amount: 1200,
-            description: `${MONTHS[CURRENT_MONTH]} ayı asansör periyodik bakım ücreti`
-          },
-          {
-            id: 'tx_init_3',
-            date: `${CURRENT_YEAR}-${mStr}-12`,
-            type: 'expense',
-            category: 'Elektrik',
-            amount: 800,
-            description: 'Ortak alan elektrik faturası'
-          }
-        ]
-      };
+      const units = Array.from({ length: 10 }, (_, i) => ({
+        id: i + 1, floor: Math.ceil((i + 1) / 2), number: i + 1,
+        type: (i + 1) % 3 === 0 ? 'Kiracı' : 'Ev Sahibi', name: `Daire ${i + 1} Sakini`, phone: ''
+      }));
+      return { adminPassword: DEFAULT_ADMIN_PASS, lastUpdated: new Date().toISOString(), units, payments: {}, ledger: [] };
     }
 
-    // Load from ./data.json (for GitHub Pages) or fallback to localStorage
     async function loadInitialData() {
-      try {
-        const res = await fetch('./data.json?v=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) {
-          const remoteData = await res.json();
-          if (remoteData && Array.isArray(remoteData.units) && remoteData.units.length === 10) {
-            appState = remoteData;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            document.getElementById('footerSyncInfo').textContent = remoteData.lastUpdated
-              ? `Son güncelleme: ${new Date(remoteData.lastUpdated).toLocaleDateString('tr-TR')}`
-              : 'Çevrimiçi data.json yüklendi';
-            return;
+      if (!SUPABASE_URL.includes('PROJE_ID')) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/apartment_state?id=eq.${STATE_ROW_ID}&select=data,updated_at`, {
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Cache-Control': 'no-cache' }
+          });
+          if (res.ok) {
+            const rows = await res.json();
+            if (rows.length && rows[0].data && Array.isArray(rows[0].data.units) && rows[0].data.units.length === 10) {
+              appState = rows[0].data;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+              document.getElementById('footerSyncInfo').textContent = `Canlı DB: ${new Date(rows[0].updated_at).toLocaleString('tr-TR')}`;
+              return;
+            }
           }
-        }
-      } catch (e) {
-        // Offline veya data.json henüz yüklenmemiş; localStorage kullanılacak
+        } catch (e) {}
       }
-
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.units) && parsed.units.length === 10) {
-            appState = parsed;
-            return;
-          }
-        }
-      } catch (e) {}
-
-      appState = createInitialState();
+      const raw = localStorage.getItem(STORAGE_KEY);
+      appState = raw ? JSON.parse(raw) : createInitialState();
+      if (!Array.isArray(appState.units) || appState.units.length !== 10) appState = createInitialState();
+      document.getElementById('footerSyncInfo').textContent = 'Yerel mod (Supabase URL/KEY girilmedi)';
     }
 
-    function saveData() {
+    async function saveData() {
       if (currentRole !== 'admin') return;
       appState.lastUpdated = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (SUPABASE_URL.includes('PROJE_ID')) return;
+
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/apartment_state?id=eq.${STATE_ROW_ID}`, {
+          method: 'PATCH',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ data: appState, updated_at: appState.lastUpdated })
+        });
+        if (!res.ok) throw new Error();
+        document.getElementById('footerSyncInfo').textContent = 'Buluta kaydedildi';
       } catch (e) {
-        showToast('Veri kaydedilemedi!', 'error');
+        showToast('Bulut güncellemesi başarısız oldu.', 'error');
       }
     }
 
-    function getPayment(year, unitId, monthIndex) {
-      if (appState.payments[year] && appState.payments[year][unitId] && appState.payments[year][unitId][monthIndex]) {
-        return appState.payments[year][unitId][monthIndex];
-      }
-      return { status: 'unset', expected: 0, paid: 0, date: '', note: '' };
+    function getPayment(y, u, m) { return appState.payments?.[y]?.[u]?.[m] || { status: 'unset', expected: 0, paid: 0, date: '', note: '' }; }
+    function getMonthExpense(y, mIdx) {
+      return appState.ledger.filter(tx => tx.type === 'expense' && tx.date && +tx.date.split('-')[0] === y && (+tx.date.split('-')[1] - 1) === mIdx)
+        .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+    }
+    const formatCurrency = v => (new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(Number(v) || 0)) + ' ₺';
+    const formatDateTR = d => d ? d.split('-').reverse().join('.') : '-';
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toastContainer'), el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-white text-xs font-semibold fade-in ${type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-700' : 'bg-brand-900'}`;
+      el.textContent = msg; c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
     }
 
-    function getMonthExpense(year, monthIndex) {
-      let total = 0;
-      appState.ledger.forEach(tx => {
-        if (tx.type !== 'expense' || !tx.date) return;
-        const [y, m] = tx.date.split('-').map(Number);
-        if (y === year && (m - 1) === monthIndex) {
-          total += Number(tx.amount) || 0;
-        }
-      });
-      return total;
+    function switchLoginMode(m) {
+      const r = m === 'resident';
+      document.getElementById('residentLoginForm').classList.toggle('hidden', !r);
+      document.getElementById('adminLoginForm').classList.toggle('hidden', r);
+      document.getElementById('tabLoginResident').className = r ? 'py-2.5 text-xs font-bold rounded-lg bg-white text-brand-900 shadow-sm cursor-pointer' : 'py-2.5 text-xs font-bold rounded-lg text-slate-500 cursor-pointer';
+      document.getElementById('tabLoginAdmin').className = !r ? 'py-2.5 text-xs font-bold rounded-lg bg-white text-brand-900 shadow-sm cursor-pointer' : 'py-2.5 text-xs font-bold rounded-lg text-slate-500 cursor-pointer';
     }
-
-    function formatCurrency(val) {
-      const num = Number(val) || 0;
-      return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(num) + ' ₺';
-    }
-
-    function formatDateTR(isoStr) {
-      if (!isoStr) return '-';
-      const p = isoStr.split('-');
-      return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : isoStr;
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = type === 'success' ? 'bg-emerald-700 border-emerald-600' : type === 'error' ? 'bg-rose-700 border-rose-600' : 'bg-brand-900 border-brand-800';
-      el.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg border text-white text-xs font-semibold fade-in ${colors}`;
-      el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-triangle' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
-      container.appendChild(el);
-      lucide.createIcons();
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3000);
-    }
-
-    // ================= AUTH / LOGIN =================
-    function switchLoginMode(mode) {
-      const isRes = mode === 'resident';
-      document.getElementById('residentLoginForm').classList.toggle('hidden', !isRes);
-      document.getElementById('adminLoginForm').classList.toggle('hidden', isRes);
-      document.getElementById('tabLoginResident').className = isRes
-        ? 'py-2.5 text-xs font-bold rounded-lg bg-white text-brand-900 shadow-sm transition cursor-pointer'
-        : 'py-2.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer';
-      document.getElementById('tabLoginAdmin').className = !isRes
-        ? 'py-2.5 text-xs font-bold rounded-lg bg-white text-brand-900 shadow-sm transition cursor-pointer'
-        : 'py-2.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer';
-    }
-
-    function loginAsResident(e) {
-      e.preventDefault();
-      currentRole = 'resident';
-      residentFilterUnit = document.getElementById('loginUnitSelect').value;
-      enterApp();
-      showToast('Daire Sakini (Sadece Görüntüleme) modunda giriş yapıldı.', 'info');
-    }
-
+    function loginAsResident(e) { e.preventDefault(); currentRole = 'resident'; residentFilterUnit = document.getElementById('loginUnitSelect').value; enterApp(); }
     function loginAsAdmin(e) {
       e.preventDefault();
-      const input = document.getElementById('adminPasswordInput').value;
-      const validPass = appState.adminPassword || DEFAULT_ADMIN_PASS;
-      if (input !== validPass) {
-        showToast('Hatalı yönetici şifresi!', 'error');
-        return;
-      }
-      currentRole = 'admin';
-      residentFilterUnit = 'all';
-      document.getElementById('adminPasswordInput').value = '';
-      enterApp();
-      showToast('Yönetici olarak giriş yapıldı.');
+      if (document.getElementById('adminPasswordInput').value !== (appState.adminPassword || DEFAULT_ADMIN_PASS)) return showToast('Hatalı şifre!', 'error');
+      currentRole = 'admin'; residentFilterUnit = 'all'; document.getElementById('adminPasswordInput').value = ''; enterApp();
     }
-
     function enterApp() {
-      const isAdmin = currentRole === 'admin';
-      document.body.classList.toggle('role-resident', !isAdmin);
-      document.body.classList.toggle('role-admin', isAdmin);
-
-      const badge = document.getElementById('roleBadge');
-      badge.textContent = isAdmin ? 'Yönetici (Tam Yetki)' : 'Sakin (Sadece Okuma)';
-      badge.className = isAdmin
-        ? 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-        : 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30';
-
-      document.getElementById('matrixHintText').textContent = isAdmin
-        ? 'Ödeme durumu girmek, güncellemek veya makbuz yazdırmak için ilgili ay hücresine tıklayın.'
-        : 'Daire sahiplerine sadece görüntüleme yetkisi tanımlıdır. Ödeme bilgileri yönetici tarafından güncellenir.';
-
-      document.getElementById('ledgerTableContainer').className = isAdmin ? 'lg:col-span-2' : 'lg:col-span-3';
-
-      document.getElementById('loginOverlay').classList.add('hidden');
-      document.getElementById('appShell').classList.remove('hidden');
-
-      switchTab('matrix');
-      renderAll();
+      const admin = currentRole === 'admin';
+      document.body.classList.toggle('role-resident', !admin);
+      document.getElementById('roleBadge').textContent = admin ? 'Yönetici' : 'Sakin (Salt-Okunur)';
+      document.getElementById('matrixHintText').textContent = admin ? 'Ödeme girmek için ay kutusuna tıklayın.' : 'Sadece görüntüleme yetkisi vardır.';
+      document.getElementById('ledgerTableContainer').className = admin ? 'lg:col-span-2' : 'lg:col-span-3';
+      document.getElementById('loginOverlay').classList.add('hidden'); document.getElementById('appShell').classList.remove('hidden');
+      switchTab('matrix'); renderAll();
     }
+    function logout() { currentRole = null; document.getElementById('appShell').classList.add('hidden'); document.getElementById('loginOverlay').classList.remove('hidden'); lucide.createIcons(); }
+    function openPasswordModal() { document.getElementById('newAdminPass').value = ''; openModal('passwordModal'); }
+    function changeAdminPassword(e) { e.preventDefault(); appState.adminPassword = document.getElementById('newAdminPass').value.trim(); saveData(); closeModal('passwordModal'); showToast('Şifre güncellendi.'); }
 
-    function logout() {
-      currentRole = null;
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('loginOverlay').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function openPasswordModal() {
-      document.getElementById('newAdminPass').value = '';
-      openModal('passwordModal');
-    }
-
-    function changeAdminPassword(e) {
-      e.preventDefault();
-      const np = document.getElementById('newAdminPass').value.trim();
-      if (np.length < 4) return;
-      appState.adminPassword = np;
-      saveData();
-      closeModal('passwordModal');
-      showToast('Yönetici şifresi güncellendi. Değişikliği kalıcı yapmak için data.json indirmeyi unutmayın.');
-    }
-
-    // ================= INIT =================
     async function init() {
       await loadInitialData();
-
-      // Populate login unit select
       const loginSel = document.getElementById('loginUnitSelect');
-      loginSel.innerHTML = '<option value="all">Tüm Apartman Özeti (Genel Görünüm)</option>';
-      appState.units.forEach(u => {
-        const opt = document.createElement('option');
-        opt.value = u.id;
-        opt.textContent = `Daire ${u.number} (Kat ${u.floor}) - ${u.name}`;
-        loginSel.appendChild(opt);
-      });
-
-      // Year selector
-      const yearSelect = document.getElementById('yearSelect');
-      yearSelect.innerHTML = '';
-      for (let y = CURRENT_YEAR - 2; y <= CURRENT_YEAR + 2; y++) {
-        const opt = document.createElement('option');
-        opt.value = y;
-        opt.textContent = y;
-        opt.className = 'text-slate-900';
-        if (y === selectedYear) opt.selected = true;
-        yearSelect.appendChild(opt);
-      }
-      yearSelect.addEventListener('change', (e) => {
-        selectedYear = parseInt(e.target.value, 10);
-        renderAll();
-      });
-
-      // Month selector (Defaults to CURRENT_MONTH)
-      const monthSelect = document.getElementById('monthSelect');
-      MONTHS.forEach((m, idx) => {
-        const opt = document.createElement('option');
-        opt.value = idx;
-        opt.textContent = idx === CURRENT_MONTH ? `${m} (Güncel)` : m;
-        opt.className = 'text-slate-900';
-        if (idx === selectedMonth) opt.selected = true;
-        monthSelect.appendChild(opt);
-      });
-      monthSelect.addEventListener('change', (e) => {
-        selectedMonth = e.target.value === 'all' ? 'all' : parseInt(e.target.value, 10);
-        renderDashboard();
-        renderMatrix();
-      });
-
-      // Split modal months
-      const splitSel = document.getElementById('splitMonthSelect');
-      splitSel.innerHTML = MONTHS.map((m, idx) => `<option value="${idx}">${m} ${CURRENT_YEAR}</option>`).join('');
-
-      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
-      document.getElementById('printDate').textContent = new Date().toLocaleDateString('tr-TR');
-      updateCategoryOptions();
-      lucide.createIcons();
+      loginSel.innerHTML = '<option value="all">Tüm Apartman Özeti</option>' + appState.units.map(u => `<option value="${u.id}">Daire ${u.number} (Kat ${u.floor}) - ${u.name}</option>`).join('');
+      const ySel = document.getElementById('yearSelect');
+      for (let y = CURRENT_YEAR - 2; y <= CURRENT_YEAR + 2; y++) ySel.innerHTML += `<option value="${y}" class="text-slate-900" ${y === selectedYear ? 'selected' : ''}>${y}</option>`;
+      ySel.onchange = e => { selectedYear = +e.target.value; renderAll(); };
+      const mSel = document.getElementById('monthSelect');
+      MONTHS.forEach((m, i) => mSel.innerHTML += `<option value="${i}" class="text-slate-900" ${i === selectedMonth ? 'selected' : ''}>${i === CURRENT_MONTH ? m + ' (Güncel)' : m}</option>`);
+      mSel.onchange = e => { selectedMonth = e.target.value === 'all' ? 'all' : +e.target.value; renderDashboard(); renderMatrix(); };
+      document.getElementById('splitMonthSelect').innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m} ${CURRENT_YEAR}</option>`).join('');
+      document.getElementById('txDate').value = now.toISOString().split('T')[0];
+      updateCategoryOptions(); lucide.createIcons();
     }
 
-    function renderAll() {
-      renderDashboard();
-      renderMatrix();
-      renderResidents();
-      renderLedger();
-      lucide.createIcons();
-    }
-
-    function switchTab(tabName) {
-      activeTab = tabName;
+    function switchTab(t) {
+      activeTab = t;
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = btn.dataset.tab === tabName
-          ? 'tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-lg border-b-2 border-emerald-400 text-white bg-white/10 transition whitespace-nowrap cursor-pointer'
-          : 'tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 border-transparent text-sky-200/80 hover:text-white hover:bg-white/5 transition whitespace-nowrap cursor-pointer';
-      });
-
-      const titles = {
-        matrix: `${selectedYear} Yılı Aidat Takip Çizelgesi`,
-        residents: 'Daire ve Sakin Listesi',
-        ledger: `${selectedYear} Yılı Gelir - Gider Kasa Raporu`
-      };
-      document.getElementById('printSubtitle').textContent = titles[tabName] || 'Apartman Raporu';
+      document.getElementById(`tab-${t}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.className = b.dataset.tab === t ? 'tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-lg border-b-2 border-emerald-400 text-white bg-white/10 whitespace-nowrap cursor-pointer' : 'tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 border-transparent text-sky-200/80 whitespace-nowrap cursor-pointer');
     }
 
-    // ================= DASHBOARD =================
+    function renderAll() { renderDashboard(); renderMatrix(); renderResidents(); renderLedger(); lucide.createIcons(); }
+
     function renderDashboard() {
-      const startM = selectedMonth === 'all' ? 0 : selectedMonth;
-      const endM = selectedMonth === 'all' ? 11 : selectedMonth;
-      const periodName = selectedMonth === 'all' ? `${selectedYear} Tüm Yıl` : `${MONTHS[selectedMonth]} ${selectedYear}`;
+      const sM = selectedMonth === 'all' ? 0 : selectedMonth, eM = selectedMonth === 'all' ? 11 : selectedMonth;
+      const pName = selectedMonth === 'all' ? `${selectedYear} Tüm Yıl` : `${MONTHS[selectedMonth]} ${selectedYear}`;
+      document.getElementById('dashboardPeriodHeading').textContent = `Dönem Özeti (${pName})`;
+      let exp = 0, col = 0, unp = 0;
+      appState.units.forEach(u => { for (let m = sM; m <= eM; m++) { const p = getPayment(selectedYear, u.id, m); exp += +p.expected || 0; col += +p.paid || 0; if (p.expected > 0 && p.status !== 'paid') unp++; } });
+      let pExp = 0, pInc = 0;
+      appState.ledger.forEach(tx => { if (!tx.date) return; const [y, m] = tx.date.split('-').map(Number); if (y === selectedYear && (selectedMonth === 'all' || m - 1 === selectedMonth)) { if (tx.type === 'expense') pExp += +tx.amount || 0; else pInc += +tx.amount || 0; } });
+      let allCol = 0;
+      Object.values(appState.payments || {}).forEach(ys => Object.values(ys).forEach(us => Object.values(us).forEach(p => allCol += +p.paid || 0)));
+      let allInc = 0, allExp = 0;
+      appState.ledger.forEach(tx => tx.type === 'income' ? allInc += +tx.amount || 0 : allExp += +tx.amount || 0);
+      document.getElementById('statExpense').textContent = formatCurrency(pExp);
+      document.getElementById('statPerUnitShare').textContent = `Daire başı: ${formatCurrency(Math.ceil(pExp / 10))}`;
+      document.getElementById('statExpected').textContent = formatCurrency(exp);
+      document.getElementById('statPeriodLabel').textContent = pName;
+      document.getElementById('statCollected').textContent = formatCurrency(col);
+      document.getElementById('statCollectionRate').textContent = `%${exp > 0 ? Math.round(col / exp * 100) : 0}`;
+      document.getElementById('statRemaining').textContent = formatCurrency(Math.max(0, exp - col));
+      document.getElementById('statUnpaidCount').textContent = `${unp} kalem`;
+      document.getElementById('statNetBalance').textContent = formatCurrency(allCol + allInc - allExp);
+      document.getElementById('statExtraIncome').textContent = `Ek gelir: ${formatCurrency(pInc)}`;
 
-      document.getElementById('dashboardPeriodHeading').textContent =
-        selectedMonth === CURRENT_MONTH && selectedYear === CURRENT_YEAR
-          ? `Güncel Ay Özeti (${periodName})`
-          : `Seçili Dönem Özeti (${periodName})`;
-
-      let expectedTotal = 0;
-      let collectedTotal = 0;
-      let unpaidCount = 0;
-
-      appState.units.forEach(unit => {
-        for (let m = startM; m <= endM; m++) {
-          const p = getPayment(selectedYear, unit.id, m);
-          const exp = Number(p.expected) || 0;
-          const paid = Number(p.paid) || 0;
-          expectedTotal += exp;
-          collectedTotal += paid;
-          if (exp > 0 && p.status !== 'paid') unpaidCount++;
-        }
-      });
-
-      const remainingTotal = Math.max(0, expectedTotal - collectedTotal);
-      const rate = expectedTotal > 0 ? Math.round((collectedTotal / expectedTotal) * 100) : 0;
-
-      let periodExpense = 0;
-      let periodExtraIncome = 0;
-      appState.ledger.forEach(tx => {
-        if (!tx.date) return;
-        const [y, m] = tx.date.split('-').map(Number);
-        if (y === selectedYear && (selectedMonth === 'all' || (m - 1) === selectedMonth)) {
-          if (tx.type === 'expense') periodExpense += Number(tx.amount) || 0;
-          if (tx.type === 'income') periodExtraIncome += Number(tx.amount) || 0;
-        }
-      });
-
-      // All-time net cash
-      let allTimeCollectedDues = 0;
-      Object.keys(appState.payments).forEach(y => {
-        Object.keys(appState.payments[y]).forEach(u => {
-          Object.keys(appState.payments[y][u]).forEach(m => {
-            allTimeCollectedDues += Number(appState.payments[y][u][m].paid) || 0;
-          });
-        });
-      });
-      let allTimeExtra = 0, allTimeExp = 0;
-      appState.ledger.forEach(tx => {
-        if (tx.type === 'income') allTimeExtra += Number(tx.amount) || 0;
-        else allTimeExp += Number(tx.amount) || 0;
-      });
-      const netBalance = (allTimeCollectedDues + allTimeExtra) - allTimeExp;
-
-      document.getElementById('statExpense').textContent = formatCurrency(periodExpense);
-      document.getElementById('statPerUnitShare').textContent = `Daire başı pay: ${formatCurrency(Math.ceil(periodExpense / 10))}`;
-      document.getElementById('statExpected').textContent = formatCurrency(expectedTotal);
-      document.getElementById('statPeriodLabel').textContent = periodName;
-      document.getElementById('statCollected').textContent = formatCurrency(collectedTotal);
-      document.getElementById('statCollectionRate').textContent = `%${rate}`;
-      document.getElementById('statRemaining').textContent = formatCurrency(remainingTotal);
-      document.getElementById('statUnpaidCount').textContent = `${unpaidCount} ödenmemiş kalem`;
-      document.getElementById('statNetBalance').textContent = formatCurrency(netBalance);
-      document.getElementById('statExtraIncome').textContent = `Ek gelir: ${formatCurrency(periodExtraIncome)}`;
-
-      // Highlight card for selected resident unit
-      const rhCard = document.getElementById('residentHighlightCard');
+      const rh = document.getElementById('residentHighlightCard');
       if (currentRole === 'resident' && residentFilterUnit !== 'all') {
-        const uId = parseInt(residentFilterUnit, 10);
-        const unit = appState.units.find(u => u.id === uId);
-        if (unit) {
-          rhCard.classList.remove('hidden');
-          document.getElementById('rhUnitBadge').textContent = `D${unit.number}`;
-          document.getElementById('rhResidentName').textContent = unit.name;
-          document.getElementById('rhPeriodText').textContent = periodName;
-
-          const activeM = selectedMonth === 'all' ? CURRENT_MONTH : selectedMonth;
-          const pm = getPayment(selectedYear, uId, activeM);
+        const u = appState.units.find(x => x.id === +residentFilterUnit);
+        if (u) {
+          rh.classList.remove('hidden');
+          document.getElementById('rhUnitBadge').textContent = `D${u.number}`;
+          document.getElementById('rhResidentName').textContent = u.name;
+          document.getElementById('rhPeriodText').textContent = pName;
+          const pm = getPayment(selectedYear, u.id, selectedMonth === 'all' ? CURRENT_MONTH : selectedMonth);
           document.getElementById('rhMonthDue').textContent = pm.expected > 0 ? formatCurrency(pm.expected) : 'Belirlenmedi';
-          document.getElementById('rhMonthStatus').textContent =
-            pm.expected === 0 ? '—' : pm.status === 'paid' ? '✅ Ödendi' : pm.status === 'partial' ? `⚠️ Kısmi (${formatCurrency(pm.paid)})` : '❌ Ödenmedi';
-
-          let yDebt = 0;
-          for (let m = 0; m < 12; m++) {
-            const p = getPayment(selectedYear, uId, m);
-            yDebt += Math.max(0, (Number(p.expected) || 0) - (Number(p.paid) || 0));
-          }
-          document.getElementById('rhYearDebt').textContent = formatCurrency(yDebt);
+          document.getElementById('rhMonthStatus').textContent = pm.status === 'paid' ? 'Ödendi' : pm.status === 'partial' ? `Kısmi (${formatCurrency(pm.paid)})` : pm.expected > 0 ? 'Ödenmedi' : '-';
+          let yd = 0; for (let m = 0; m < 12; m++) { const p = getPayment(selectedYear, u.id, m); yd += Math.max(0, (+p.expected || 0) - (+p.paid || 0)); }
+          document.getElementById('rhYearDebt').textContent = formatCurrency(yd);
         }
-      } else {
-        rhCard.classList.add('hidden');
-      }
+      } else rh.classList.add('hidden');
     }
 
-    // ================= MATRIX =================
     function renderMatrix() {
       document.getElementById('matrixYearTitle').textContent = selectedYear;
-      const tbody = document.getElementById('matrixBody');
-      const tfoot = document.getElementById('matrixFoot');
+      const tbody = document.getElementById('matrixBody'), tfoot = document.getElementById('matrixFoot');
       tbody.innerHTML = '';
-
-      // Highlight active month header
-      document.querySelectorAll('th[data-mcol]').forEach(th => {
-        const idx = parseInt(th.dataset.mcol, 10);
-        if (selectedMonth !== 'all' && idx === selectedMonth) {
-          th.className = 'py-3 px-2 text-center font-extrabold bg-emerald-50 text-emerald-800 border-x border-emerald-200';
-        } else {
-          th.className = 'py-3 px-2 text-center font-bold';
-        }
-      });
-
-      const monthlyCollected = new Array(12).fill(0);
-      let grandRemaining = 0;
-      const isAdmin = currentRole === 'admin';
-
-      appState.units.forEach(unit => {
-        const isHighlighted = currentRole === 'resident' && residentFilterUnit !== 'all' && parseInt(residentFilterUnit, 10) === unit.id;
-        const tr = document.createElement('tr');
-        tr.className = isHighlighted ? 'bg-sky-50/80 ring-2 ring-inset ring-brand-600' : 'hover:bg-slate-50/80 transition';
-
-        let rowHtml = `
-          <td class="py-2.5 px-4 sticky left-0 ${isHighlighted ? 'bg-sky-50' : 'bg-white'} z-10 border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg ${isHighlighted ? 'bg-emerald-600' : 'bg-brand-900'} text-white flex items-center justify-center font-bold text-xs shrink-0">D${unit.number}</div>
-              <div class="min-w-0">
-                <div class="font-bold text-slate-900 text-xs truncate">${unit.name}</div>
-                <div class="text-[10px] text-slate-500">Kat ${unit.floor} • ${unit.type}</div>
-              </div>
-            </div>
-          </td>
-        `;
-
-        let unitDebt = 0;
+      const sums = Array(12).fill(0), admin = currentRole === 'admin';
+      let grandDebt = 0;
+      appState.units.forEach(u => {
+        const hi = currentRole === 'resident' && residentFilterUnit !== 'all' && +residentFilterUnit === u.id;
+        let debt = 0, cells = `<td class="py-2.5 px-4 sticky left-0 ${hi ? 'bg-sky-50' : 'bg-white'} z-10 border-r border-slate-200 font-bold text-xs">D${u.number} • ${u.name}</td>`;
         for (let m = 0; m < 12; m++) {
-          const p = getPayment(selectedYear, unit.id, m);
-          const exp = Number(p.expected) || 0;
-          const paid = Number(p.paid) || 0;
-          monthlyCollected[m] += paid;
-          unitDebt += Math.max(0, exp - paid);
-
-          let cellClass = '';
-          let cellContent = '';
-          if (exp === 0 && paid === 0) {
-            cellClass = 'bg-slate-50 text-slate-400 border-slate-200/70';
-            cellContent = `<div class="font-medium text-[10px]">—</div>`;
-          } else if (p.status === 'paid') {
-            cellClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            cellContent = `<div class="font-bold text-[11px]">${paid}₺</div><div class="text-[9px] opacity-80">Ödendi</div>`;
-          } else if (p.status === 'partial') {
-            cellClass = 'bg-amber-50 text-amber-700 border-amber-200';
-            cellContent = `<div class="font-bold text-[11px]">${paid}₺</div><div class="text-[9px] opacity-80">/${exp}₺</div>`;
-          } else {
-            cellClass = 'bg-rose-50/70 text-rose-600 border-rose-200/80';
-            cellContent = `<div class="font-semibold text-[11px]">—</div><div class="text-[9px] opacity-80">${exp}₺</div>`;
-          }
-
-          const colHighlight = selectedMonth !== 'all' && m === selectedMonth ? 'bg-emerald-50/30 border-x border-emerald-100' : '';
-          rowHtml += `
-            <td class="p-1.5 text-center ${colHighlight}">
-              ${isAdmin
-                ? `<button onclick="openPaymentModal(${unit.id}, ${m})" class="w-full py-1.5 px-1 rounded-lg border transition cursor-pointer hover:brightness-95 ${cellClass}">${cellContent}</button>`
-                : `<div class="w-full py-1.5 px-1 rounded-lg border ${cellClass}">${cellContent}</div>`
-              }
-            </td>
-          `;
+          const p = getPayment(selectedYear, u.id, m), exp = +p.expected || 0, paid = +p.paid || 0;
+          sums[m] += paid; debt += Math.max(0, exp - paid);
+          const cls = exp === 0 && paid === 0 ? 'bg-slate-50 text-slate-400 border-slate-200' : p.status === 'paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : p.status === 'partial' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-600 border-rose-200';
+          const lbl = exp === 0 && paid === 0 ? '—' : p.status === 'paid' ? `${paid}₺` : `${paid}/${exp}₺`;
+          cells += `<td class="p-1.5 text-center">${admin ? `<button onclick="openPaymentModal(${u.id},${m})" class="w-full py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer ${cls}">${lbl}</button>` : `<div class="w-full py-1.5 rounded-lg border text-[11px] font-bold ${cls}">${lbl}</div>`}</td>`;
         }
-
-        grandRemaining += unitDebt;
-        rowHtml += `
-          <td class="py-2.5 px-3 text-right border-l border-slate-200 font-bold text-xs ${unitDebt > 0 ? 'text-rose-600 bg-rose-50/30' : 'text-emerald-600 bg-emerald-50/30'}">
-            ${unitDebt > 0 ? formatCurrency(unitDebt) : 'Borcu Yok'}
-          </td>
-        `;
-        tr.innerHTML = rowHtml;
-        tbody.appendChild(tr);
+        grandDebt += debt;
+        tbody.innerHTML += `<tr class="${hi ? 'bg-sky-50/70' : ''}">${cells}<td class="py-2.5 px-3 text-right border-l border-slate-200 font-bold text-xs ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${debt > 0 ? formatCurrency(debt) : 'Borcu Yok'}</td></tr>`;
       });
-
-      let footHtml = `<tr><td class="py-3 px-4 sticky left-0 bg-slate-50 border-r border-slate-200">Aylık Tahsilat</td>`;
-      monthlyCollected.forEach(sum => {
-        footHtml += `<td class="py-3 px-1 text-center text-[11px] text-emerald-700">${sum > 0 ? sum + '₺' : '-'}</td>`;
-      });
-      footHtml += `<td class="py-3 px-3 text-right border-l border-slate-200 text-rose-700">${formatCurrency(grandRemaining)}</td></tr>`;
-      tfoot.innerHTML = footHtml;
+      tfoot.innerHTML = `<tr><td class="py-3 px-4 sticky left-0 bg-slate-50 border-r border-slate-200">Tahsilat</td>${sums.map(s => `<td class="py-3 px-1 text-center text-[11px] text-emerald-700">${s ? s + '₺' : '-'}</td>`).join('')}<td class="py-3 px-3 text-right border-l border-slate-200 text-rose-700">${formatCurrency(grandDebt)}</td></tr>`;
     }
 
-    // ================= RESIDENTS =================
     function renderResidents() {
-      const grid = document.getElementById('residentsGrid');
-      grid.innerHTML = '';
-      const isAdmin = currentRole === 'admin';
-
-      appState.units.forEach(unit => {
-        let debt = 0;
-        let paidCount = 0;
-        for (let m = 0; m < 12; m++) {
-          const p = getPayment(selectedYear, unit.id, m);
-          debt += Math.max(0, (Number(p.expected) || 0) - (Number(p.paid) || 0));
-          if (p.status === 'paid' && p.expected > 0) paidCount++;
-        }
-
-        const badgeColor = unit.type === 'Ev Sahibi' ? 'bg-sky-50 text-brand-800 border-brand-200' : 'bg-purple-50 text-purple-800 border-purple-200';
-        const card = document.createElement('div');
-        card.className = 'flex items-start justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-white transition';
-        card.innerHTML = `
-          <div class="flex items-start gap-3 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-brand-900 text-white flex flex-col items-center justify-center shrink-0">
-              <span class="text-[9px] uppercase text-sky-200">Kat ${unit.floor}</span>
-              <span class="text-sm font-extrabold leading-none">D${unit.number}</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="font-bold text-slate-900 text-sm truncate">${unit.name}</h3>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeColor}">${unit.type}</span>
-              </div>
-              ${isAdmin && unit.ownerName ? `<p class="text-[11px] text-slate-500 mt-0.5">Ev Sahibi: ${unit.ownerName}</p>` : ''}
-              ${isAdmin ? `<p class="text-xs text-slate-600 mt-1 flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i>${unit.phone || 'Telefon girilmedi'}</p>` : ''}
-              <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-semibold ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${selectedYear} Borç: ${debt > 0 ? formatCurrency(debt) : '0 ₺'}</span>
-                <span class="text-slate-300">|</span>
-                <span class="text-slate-500">${paidCount} ay ödendi</span>
-              </div>
-            </div>
-          </div>
-          ${isAdmin ? `<button onclick="openResidentModal(${unit.id})" class="p-2 rounded-lg text-slate-500 hover:text-brand-800 hover:bg-brand-50 transition cursor-pointer no-print shrink-0" title="Düzenle"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
-        `;
-        grid.appendChild(card);
-      });
+      const admin = currentRole === 'admin';
+      document.getElementById('residentsGrid').innerHTML = appState.units.map(u => {
+        let debt = 0; for (let m = 0; m < 12; m++) { const p = getPayment(selectedYear, u.id, m); debt += Math.max(0, (+p.expected || 0) - (+p.paid || 0)); }
+        return `<div class="flex justify-between items-start p-4 rounded-xl border border-slate-200 bg-slate-50/40"><div><h3 class="font-bold text-sm">Daire ${u.number} (Kat ${u.floor}) • ${u.name}</h3><p class="text-xs text-slate-500">${u.type}${admin && u.phone ? ' • ' + u.phone : ''}</p><p class="text-xs font-semibold mt-1 ${debt > 0 ? 'text-rose-600' : 'text-emerald-600'}">Borç: ${formatCurrency(debt)}</p></div>${admin ? `<button onclick="openResidentModal(${u.id})" class="p-2 text-slate-500 hover:text-brand-800 cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}</div>`;
+      }).join('');
     }
 
-    // ================= LEDGER =================
     function updateCategoryOptions() {
-      const txType = document.querySelector('input[name="txType"]:checked').value;
-      const list = txType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
-      document.getElementById('txCategory').innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+      const t = document.querySelector('input[name="txType"]:checked').value;
+      document.getElementById('txCategory').innerHTML = (t === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).map(c => `<option value="${c}">${c}</option>`).join('');
     }
-
     function handleAddLedger(e) {
-      e.preventDefault();
-      if (currentRole !== 'admin') return;
-      const type = document.querySelector('input[name="txType"]:checked').value;
-      const date = document.getElementById('txDate').value;
-      const category = document.getElementById('txCategory').value;
-      const amount = parseFloat(document.getElementById('txAmount').value);
-      const description = document.getElementById('txDesc').value.trim();
-
-      if (!amount || amount <= 0) return showToast('Geçerli bir tutar girin.', 'error');
-
-      appState.ledger.push({ id: 'tx_' + Date.now(), date, type, category, amount, description });
-      saveData();
-      document.getElementById('txAmount').value = '';
-      document.getElementById('txDesc').value = '';
-      renderAll();
-      showToast(type === 'expense' ? 'Gider eklendi. Aidata yansıtmak için "Masrafı Dairelere Böl" butonunu kullanabilirsiniz.' : 'Ekstra gelir eklendi.');
+      e.preventDefault(); if (currentRole !== 'admin') return;
+      appState.ledger.push({ id: 'tx_' + Date.now(), date: document.getElementById('txDate').value, type: document.querySelector('input[name="txType"]:checked').value, category: document.getElementById('txCategory').value, amount: +document.getElementById('txAmount').value, description: document.getElementById('txDesc').value.trim() });
+      document.getElementById('txAmount').value = ''; document.getElementById('txDesc').value = '';
+      saveData(); renderAll(); showToast('Kasa kaydı eklendi.');
     }
-
-    function deleteLedgerTx(id) {
-      if (currentRole !== 'admin') return;
-      appState.ledger = appState.ledger.filter(tx => tx.id !== id);
-      saveData();
-      renderAll();
-      showToast('Kasa kaydı silindi.', 'info');
-    }
-
+    function deleteLedgerTx(id) { if (currentRole !== 'admin') return; appState.ledger = appState.ledger.filter(x => x.id !== id); saveData(); renderAll(); }
     function renderLedger() {
       document.getElementById('ledgerYearLabel').textContent = selectedYear;
-      const filterType = document.getElementById('ledgerFilterType').value;
-      const tbody = document.getElementById('ledgerBody');
-      const empty = document.getElementById('ledgerEmpty');
-      tbody.innerHTML = '';
-
-      const filtered = appState.ledger
-        .filter(tx => {
-          if (!tx.date) return false;
-          const y = parseInt(tx.date.split('-')[0], 10);
-          if (y !== selectedYear) return false;
-          if (filterType !== 'all' && tx.type !== filterType) return false;
-          return true;
-        })
-        .sort((a, b) => b.date.localeCompare(a.date));
-
-      if (filtered.length === 0) {
-        empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-
-      filtered.forEach(tx => {
-        const isExpense = tx.type === 'expense';
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50 transition';
-        tr.innerHTML = `
-          <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap font-medium">${formatDateTR(tx.date)}</td>
-          <td class="py-3 px-4"><span class="inline-flex text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${isExpense ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${tx.category}</span></td>
-          <td class="py-3 px-4 text-xs text-slate-800 font-medium">${tx.description}</td>
-          <td class="py-3 px-4 text-right text-xs font-bold whitespace-nowrap ${isExpense ? 'text-rose-600' : 'text-emerald-600'}">${isExpense ? '-' : '+'}${formatCurrency(tx.amount)}</td>
-          <td class="py-3 px-4 text-center no-print admin-only">
-            <button onclick="deleteLedgerTx('${tx.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+      const ft = document.getElementById('ledgerFilterType').value, admin = currentRole === 'admin';
+      const list = appState.ledger.filter(tx => tx.date && +tx.date.split('-')[0] === selectedYear && (ft === 'all' || tx.type === ft)).sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('ledgerEmpty').classList.toggle('hidden', list.length > 0);
+      document.getElementById('ledgerBody').innerHTML = list.map(tx => `<tr><td class="py-3 px-4 text-xs">${formatDateTR(tx.date)}</td><td class="py-3 px-4 text-xs font-semibold">${tx.category}</td><td class="py-3 px-4 text-xs">${tx.description}</td><td class="py-3 px-4 text-right text-xs font-bold ${tx.type === 'expense' ? 'text-rose-600' : 'text-emerald-600'}">${tx.type === 'expense' ? '-' : '+'}${formatCurrency(tx.amount)}</td><td class="py-3 px-4 text-center admin-only"><button onclick="deleteLedgerTx('${tx.id}')" class="text-slate-400 hover:text-rose-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('');
     }
 
-    // ================= MODALS =================
-    function openModal(id) {
-      const m = document.getElementById(id);
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      lucide.createIcons();
-    }
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    // Split Expense Modal
-    function openSplitExpenseModal() {
-      if (currentRole !== 'admin') return;
-      const sel = document.getElementById('splitMonthSelect');
-      sel.value = selectedMonth === 'all' ? CURRENT_MONTH : selectedMonth;
-      recalcSplitPreview();
-      openModal('splitExpenseModal');
-    }
-
-    function recalcSplitPreview() {
-      const mIdx = parseInt(document.getElementById('splitMonthSelect').value, 10);
-      const totalExp = getMonthExpense(selectedYear, mIdx);
-      const perUnit = Math.ceil(totalExp / 10);
-      document.getElementById('splitTotalExpense').textContent = formatCurrency(totalExp);
-      document.getElementById('splitSuggestedShare').textContent = formatCurrency(perUnit);
-      document.getElementById('splitPerUnitInput').value = perUnit;
-    }
-
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); lucide.createIcons(); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openSplitExpenseModal() { if (currentRole !== 'admin') return; document.getElementById('splitMonthSelect').value = selectedMonth === 'all' ? CURRENT_MONTH : selectedMonth; recalcSplitPreview(); openModal('splitExpenseModal'); }
+    function recalcSplitPreview() { const m = +document.getElementById('splitMonthSelect').value, tot = getMonthExpense(selectedYear, m), share = Math.ceil(tot / 10); document.getElementById('splitTotalExpense').textContent = formatCurrency(tot); document.getElementById('splitSuggestedShare').textContent = formatCurrency(share); document.getElementById('splitPerUnitInput').value = share; }
     function applySplitExpense(e) {
-      e.preventDefault();
-      if (currentRole !== 'admin') return;
-      const mIdx = parseInt(document.getElementById('splitMonthSelect').value, 10);
-      const perUnit = parseFloat(document.getElementById('splitPerUnitInput').value) || 0;
-      const unpaidOnly = document.getElementById('splitUnpaidOnly').checked;
-
-      if (!appState.payments[selectedYear]) appState.payments[selectedYear] = {};
-      appState.units.forEach(unit => {
-        if (!appState.payments[selectedYear][unit.id]) appState.payments[selectedYear][unit.id] = {};
-        const existing = appState.payments[selectedYear][unit.id][mIdx];
-        if (!existing) {
-          appState.payments[selectedYear][unit.id][mIdx] = {
-            status: perUnit > 0 ? 'unpaid' : 'unset',
-            expected: perUnit,
-            paid: 0,
-            date: '',
-            note: `${MONTHS[mIdx]} ayı masraf payı`
-          };
-        } else if (!unpaidOnly || existing.status === 'unpaid' || existing.status === 'unset') {
-          existing.expected = perUnit;
-          if (existing.paid >= perUnit && perUnit > 0) existing.status = 'paid';
-          else if (existing.paid > 0) existing.status = 'partial';
-          else existing.status = perUnit > 0 ? 'unpaid' : 'unset';
+      e.preventDefault(); if (currentRole !== 'admin') return;
+      const m = +document.getElementById('splitMonthSelect').value, per = +document.getElementById('splitPerUnitInput').value || 0, unpOnly = document.getElementById('splitUnpaidOnly').checked;
+      appState.payments[selectedYear] = appState.payments[selectedYear] || {};
+      appState.units.forEach(u => {
+        appState.payments[selectedYear][u.id] = appState.payments[selectedYear][u.id] || {};
+        const ex = appState.payments[selectedYear][u.id][m];
+        if (!ex || (!unpOnly || ex.status !== 'paid')) {
+          const paid = ex?.paid || 0;
+          appState.payments[selectedYear][u.id][m] = { status: paid >= per && per > 0 ? 'paid' : paid > 0 ? 'partial' : per > 0 ? 'unpaid' : 'unset', expected: per, paid, date: ex?.date || '', note: `${MONTHS[m]} masraf payı` };
         }
       });
-
-      selectedMonth = mIdx;
-      document.getElementById('monthSelect').value = mIdx;
-      saveData();
-      closeModal('splitExpenseModal');
-      renderAll();
-      showToast(`${MONTHS[mIdx]} ayı için daire başı ${formatCurrency(perUnit)} aidat oluşturuldu.`);
+      selectedMonth = m; document.getElementById('monthSelect').value = m;
+      saveData(); closeModal('splitExpenseModal'); renderAll(); showToast(`${MONTHS[m]} aidatı dağıtıldı.`);
     }
-
-    // Payment Modal
-    function openPaymentModal(unitId, monthIndex) {
+    function openPaymentModal(uId, m) {
       if (currentRole !== 'admin') return;
-      const unit = appState.units.find(u => u.id === unitId);
-      const p = getPayment(selectedYear, unitId, monthIndex);
-
-      document.getElementById('pmUnitId').value = unitId;
-      document.getElementById('pmMonthIndex').value = monthIndex;
-      document.getElementById('pmTitle').textContent = `Daire ${unit.number} (Kat ${unit.floor}) - ${MONTHS[monthIndex]} ${selectedYear}`;
-      document.getElementById('pmResidentName').textContent = `${unit.name} (${unit.type})`;
-
-      const statusVal = p.status === 'unset' ? 'unpaid' : p.status;
-      const radio = document.querySelector(`input[name="pmStatus"][value="${statusVal}"]`);
-      if (radio) radio.checked = true;
-
-      document.getElementById('pmExpectedAmount').value = p.expected;
-      document.getElementById('pmPaidAmount').value = p.paid;
-      document.getElementById('pmDate').value = p.date || new Date().toISOString().split('T')[0];
-      document.getElementById('pmNote').value = p.note || '';
-
+      const u = appState.units.find(x => x.id === uId), p = getPayment(selectedYear, uId, m);
+      document.getElementById('pmUnitId').value = uId; document.getElementById('pmMonthIndex').value = m;
+      document.getElementById('pmTitle').textContent = `Daire ${u.number} - ${MONTHS[m]} ${selectedYear}`;
+      document.getElementById('pmResidentName').textContent = u.name;
+      document.getElementById('pmExpectedAmount').value = p.expected; document.getElementById('pmPaidAmount').value = p.paid;
+      document.getElementById('pmDate').value = p.date || now.toISOString().split('T')[0]; document.getElementById('pmNote').value = p.note || '';
       openModal('paymentModal');
     }
-
-    function handleStatusChange(status) {
-      const exp = Number(document.getElementById('pmExpectedAmount').value) || 0;
-      const paidInput = document.getElementById('pmPaidAmount');
-      if (status === 'paid') paidInput.value = exp;
-      else if (status === 'unpaid') paidInput.value = 0;
-      else if (status === 'partial' && (Number(paidInput.value) === 0 || Number(paidInput.value) >= exp)) {
-        paidInput.value = Math.round(exp / 2);
-      }
-    }
-
     function savePayment(e) {
-      e.preventDefault();
-      if (currentRole !== 'admin') return;
-      const unitId = parseInt(document.getElementById('pmUnitId').value, 10);
-      const monthIndex = parseInt(document.getElementById('pmMonthIndex').value, 10);
-      const expected = parseFloat(document.getElementById('pmExpectedAmount').value) || 0;
-      const paid = parseFloat(document.getElementById('pmPaidAmount').value) || 0;
-      const date = document.getElementById('pmDate').value;
-      const note = document.getElementById('pmNote').value.trim();
-
-      let status = 'unset';
-      if (paid >= expected && expected > 0) status = 'paid';
-      else if (paid > 0 && paid < expected) status = 'partial';
-      else if (expected > 0 && paid === 0) status = 'unpaid';
-
-      if (!appState.payments[selectedYear]) appState.payments[selectedYear] = {};
-      if (!appState.payments[selectedYear][unitId]) appState.payments[selectedYear][unitId] = {};
-      appState.payments[selectedYear][unitId][monthIndex] = { status, expected, paid, date: paid > 0 ? date : '', note };
-
-      saveData();
-      closeModal('paymentModal');
-      renderAll();
-      showToast(`Daire ${unitId} - ${MONTHS[monthIndex]} kaydı güncellendi.`);
+      e.preventDefault(); if (currentRole !== 'admin') return;
+      const uId = +document.getElementById('pmUnitId').value, m = +document.getElementById('pmMonthIndex').value;
+      const exp = +document.getElementById('pmExpectedAmount').value || 0, paid = +document.getElementById('pmPaidAmount').value || 0;
+      appState.payments[selectedYear] = appState.payments[selectedYear] || {};
+      appState.payments[selectedYear][uId] = appState.payments[selectedYear][uId] || {};
+      appState.payments[selectedYear][uId][m] = { status: paid >= exp && exp > 0 ? 'paid' : paid > 0 ? 'partial' : exp > 0 ? 'unpaid' : 'unset', expected: exp, paid, date: paid > 0 ? document.getElementById('pmDate').value : '', note: document.getElementById('pmNote').value.trim() };
+      saveData(); closeModal('paymentModal'); renderAll(); showToast('Ödeme kaydedildi.');
     }
-
-    function openReceiptFromModal() {
-      const unitId = parseInt(document.getElementById('pmUnitId').value, 10);
-      const monthIndex = parseInt(document.getElementById('pmMonthIndex').value, 10);
-      const unit = appState.units.find(u => u.id === unitId);
-      const paid = parseFloat(document.getElementById('pmPaidAmount').value) || 0;
-      const expected = parseFloat(document.getElementById('pmExpectedAmount').value) || 0;
-      const date = document.getElementById('pmDate').value;
-      const note = document.getElementById('pmNote').value.trim();
-
-      const badge = document.getElementById('recStatusBadge');
-      if (paid >= expected && expected > 0) {
-        badge.textContent = 'ÖDENDİ';
-        badge.className = 'inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-md border border-emerald-300';
-      } else if (paid > 0) {
-        badge.textContent = 'KISMİ ÖDEME';
-        badge.className = 'inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-md border border-amber-300';
-      } else {
-        badge.textContent = 'ÖDENMEDİ';
-        badge.className = 'inline-block bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-1 rounded-md border border-rose-300';
-      }
-
-      document.getElementById('recNo').textContent = `#EC-${selectedYear}-${String(monthIndex + 1).padStart(2, '0')}${String(unitId).padStart(2, '0')}`;
-      document.getElementById('recUnit').textContent = `Daire ${unit.number} (Kat ${unit.floor})`;
-      document.getElementById('recName').textContent = unit.name;
-      document.getElementById('recPeriod').textContent = `${MONTHS[monthIndex]} ${selectedYear}`;
-      document.getElementById('recDate').textContent = paid > 0 ? formatDateTR(date) : '-';
-      document.getElementById('recNote').textContent = note || 'Apartman Masraf Payı / Aidat';
-      document.getElementById('recAmount').textContent = formatCurrency(paid);
-      openModal('receiptModal');
-    }
-
-    function printReceipt() {
-      document.body.classList.add('printing-receipt');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-receipt'), 300);
-    }
-
-    function printMainReport() {
-      document.body.classList.remove('printing-receipt');
-      window.print();
-    }
-
-    function openResidentModal(unitId) {
-      if (currentRole !== 'admin') return;
-      const unit = appState.units.find(u => u.id === unitId);
-      document.getElementById('resModalTitle').textContent = `Daire ${unit.number} (Kat ${unit.floor}) Düzenle`;
-      document.getElementById('resUnitId').value = unit.id;
-      document.getElementById('resType').value = unit.type;
-      document.getElementById('resName').value = unit.name;
-      document.getElementById('resOwnerName').value = unit.ownerName || '';
-      document.getElementById('resPhone').value = unit.phone || '';
-      openModal('residentModal');
-    }
-
-    function saveResident(e) {
-      e.preventDefault();
-      if (currentRole !== 'admin') return;
-      const unitId = parseInt(document.getElementById('resUnitId').value, 10);
-      const unit = appState.units.find(u => u.id === unitId);
-      if (!unit) return;
-      unit.type = document.getElementById('resType').value;
-      unit.name = document.getElementById('resName').value.trim();
-      unit.ownerName = document.getElementById('resOwnerName').value.trim();
-      unit.phone = document.getElementById('resPhone').value.trim();
-      saveData();
-      closeModal('residentModal');
-      renderAll();
-      showToast(`Daire ${unit.number} bilgileri kaydedildi.`);
-    }
-
-    // Export as data.json for GitHub Pages
-    function exportBackup() {
-      if (currentRole !== 'admin') return;
-      const dataStr = JSON.stringify(appState, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'data.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('data.json indirildi. GitHub deponuza yükleyerek sakinlerle güncel veriyi paylaşabilirsiniz.');
-    }
-
-    function importBackup(event) {
-      if (currentRole !== 'admin') return;
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || !Array.isArray(parsed.units) || !parsed.payments || !Array.isArray(parsed.ledger)) {
-            return showToast('Geçersiz JSON formatı!', 'error');
-          }
-          appState = parsed;
-          saveData();
-          renderAll();
-          showToast('Yedek dosyası başarıyla yüklendi!');
-        } catch (err) {
-          showToast('Dosya okunamadı!', 'error');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    ['splitExpenseModal', 'paymentModal', 'receiptModal', 'residentModal', 'passwordModal'].forEach(id => {
-      document.getElementById(id).addEventListener('click', function(e) {
-        if (e.target === this) closeModal(id);
-      });
-    });
+    function openResidentModal(uId) { if (currentRole !== 'admin') return; const u = appState.units.find(x => x.id === uId); document.getElementById('resUnitId').value = uId; document.getElementById('resModalTitle').textContent = `Daire ${u.number} Düzenle`; document.getElementById('resType').value = u.type; document.getElementById('resName').value = u.name; document.getElementById('resPhone').value = u.phone || ''; openModal('residentModal'); }
+    function saveResident(e) { e.preventDefault(); if (currentRole !== 'admin') return; const u = appState.units.find(x => x.id === +document.getElementById('resUnitId').value); u.type = document.getElementById('resType').value; u.name = document.getElementById('resName').value.trim(); u.phone = document.getElementById('resPhone').value.trim(); saveData(); closeModal('residentModal'); renderAll(); showToast('Daire güncellendi.'); }
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
